@@ -1,0 +1,317 @@
+# 🧡 FoodHub — Online Food Ordering Platform
+
+A complete, interview-ready Java Web Application for online food ordering. Built from scratch using **Jakarta Servlet/JSP**, **JDBC**, **MySQL**, and deployed on **Apache Tomcat 10.1**.
+
+---
+
+## Overview
+
+FoodHub is a full-stack food delivery platform where:
+- **Customers** can browse food, search/filter, manage a cart, place orders, and track order history.
+- **Administrators** can manage food items, categories, customers, and orders through a dedicated admin panel.
+
+This project demonstrates fundamental Java Web development concepts without relying on Spring, Hibernate, or CSS frameworks.
+
+---
+
+## Features
+
+### Customer Features
+- 🔐 Registration & Login with BCrypt password hashing
+- 🏠 Home page with hero section, popular dishes, and category browsing
+- 📋 Full menu with search, category filter, veg-only filter, and price/rating sorting
+- 🍕 Detailed food pages with image, description, ingredients, and ratings
+- 🛒 Shopping cart with add, update quantity, remove, and clear operations
+- 💳 Checkout with delivery details and Cash on Delivery (COD)
+- 📦 Order history and detailed order tracking
+- 👤 Profile management (name, phone, address)
+
+### Admin Features
+- 📊 Dashboard with stats (users, foods, categories, orders, revenue)
+- 🍽️ Food CRUD (Add, View, Search, Edit, Delete, Toggle availability)
+- 📂 Category CRUD with safe deletion (prevents if food exists)
+- 📦 Order management (View, Filter by status, Update status)
+- 👥 User management (View, Search, Enable/Disable accounts)
+
+### Security Features
+- 🔒 BCrypt password hashing (jBCrypt 0.4)
+- 🛡️ CSRF token protection on all state-changing forms
+- 🔄 Session fixation protection (session rotation on login)
+- 🚫 Authentication filters (`/customer/*` and `/admin/*`)
+- ✅ Resource ownership verification (users can only access their own data)
+- 💉 SQL injection prevention (PreparedStatement everywhere)
+- 🧹 XSS prevention (`<c:out>` for user-generated content)
+- 🔗 Image URL validation (rejects `javascript:`, `data:`, `file:` schemes)
+- 🚧 Custom error pages (404, 500, Unauthorized) — no stack traces exposed
+
+---
+
+## Technology Stack
+
+| Layer | Technology | Version |
+|-------|-----------|---------|
+| Language | Java | 17 |
+| Server | Apache Tomcat | 10.1.x |
+| Servlet API | Jakarta Servlet | 6.0.0 |
+| JSP API | Jakarta JSP | 3.1.0 |
+| JSTL | Jakarta JSTL | 3.0.0 |
+| Database | MySQL | 8.0+ |
+| JDBC Driver | MySQL Connector/J | 9.1.0 |
+| Password Hashing | jBCrypt | 0.4 |
+| Build | Maven | 3.8+ |
+| Packaging | WAR | - |
+| Frontend | HTML5, CSS3, Vanilla JS | - |
+
+---
+
+## Architecture
+
+Clean MVC with DAO pattern and Service layer:
+
+```
+Browser
+   ↓
+JSP + HTML + CSS + JavaScript    ← Presentation Layer
+   ↓
+Servlet (Controller)              ← Request/Response handling
+   ↓
+Service                           ← Business logic & validation
+   ↓
+DAO                               ← Database operations
+   ↓
+JDBC + PreparedStatement          ← Data access
+   ↓
+MySQL (InnoDB)                    ← Persistent storage
+```
+
+### Layer Responsibilities
+- **JSP** — Presentation only (JSTL + EL, zero scriptlets)
+- **Servlet** — Request handling, forwarding to JSP
+- **Service** — Business rules, validation, transaction management
+- **DAO** — Database CRUD operations
+- **Model** — POJOs representing data entities
+- **Filter** — Authentication and authorization
+- **Utility** — DB connection, CSRF tokens, session management
+
+---
+
+## Project Structure
+
+```
+d:/Food-Hub/
+├── pom.xml                          # Maven build configuration
+├── README.md                        # This file
+├── .gitignore                       # Git ignore rules
+├── database/
+│   └── foodhub.sql                  # Complete database schema + sample data
+├── src/main/
+│   ├── java/com/foodhub/
+│   │   ├── controller/
+│   │   │   ├── admin/               # Admin servlets (5 files)
+│   │   │   ├── auth/                # Auth servlets (5 files)
+│   │   │   └── customer/            # Customer servlets (13 files)
+│   │   ├── dao/                     # Data Access Objects (7 files)
+│   │   ├── model/                   # POJOs (9 files)
+│   │   ├── service/                 # Business logic (6 files)
+│   │   ├── filter/                  # Auth & CSRF filters (3 files)
+│   │   └── util/                    # Utilities (4 files)
+│   ├── resources/
+│   │   ├── db.properties.example    # Database config template
+│   │   └── db.properties            # Local config (git-ignored)
+│   └── webapp/
+│       ├── css/style.css            # Customer styles (~1700 lines)
+│       ├── css/admin.css            # Admin panel styles
+│       ├── js/app.js                # Vanilla JavaScript
+│       ├── index.jsp                # Redirect to /home
+│       └── WEB-INF/
+│           ├── web.xml              # Deployment descriptor
+│           └── views/
+│               ├── auth/            # Login, Register (2 files)
+│               ├── customer/        # Customer views (9 files)
+│               ├── admin/           # Admin views (9 files)
+│               └── error/           # Error pages (3 files)
+```
+
+**Total: 52 Java files, 23 JSP files, 2 CSS files, 1 JS file, 1 SQL file**
+
+---
+
+## Database Schema
+
+9 InnoDB tables with proper foreign keys, indexes, and constraints:
+
+```
+┌──────────┐     ┌────────────┐     ┌───────────┐
+│  users   │────>│    cart     │────>│ cart_items │
+└──────────┘     └────────────┘     └───────────┘
+     │                                     │
+     │           ┌────────────┐     ┌──────┴──────┐
+     │──────────>│  addresses │     │ food_items  │
+     │           └────────────┘     └──────┬──────┘
+     │                │                     │
+     │           ┌────┴────┐         ┌──────┴──────┐
+     └──────────>│ orders  │────────>│ order_items │
+                 └─────────┘         └─────────────┘
+
+┌──────────┐     ┌────────────┐
+│  admins  │     │ categories │──────> food_items
+└──────────┘     └────────────┘
+```
+
+### Key Design Decisions
+- **Order item snapshots**: `food_name` and `food_price` are copied to `order_items` at order time
+- **One cart per user**: `cart.user_id` is UNIQUE
+- **Unique cart items**: `UNIQUE(cart_id, food_id)` prevents duplicates
+- **Soft delete for users**: `is_active` flag instead of hard delete
+- **Category protection**: `ON DELETE RESTRICT` prevents deleting categories with food items
+
+---
+
+## Setup Requirements
+
+- **Java 17** (JDK)
+- **Apache Maven** 3.8+
+- **MySQL** 8.0+
+- **Apache Tomcat** 10.1.x
+
+---
+
+## MySQL Setup
+
+1. Start MySQL server
+2. Open MySQL client or GUI tool
+3. Run the SQL script:
+
+```sql
+source d:/Food-Hub/database/foodhub.sql;
+```
+
+This creates the `foodhub_db` database with all 9 tables, indexes, and sample data including:
+- 1 admin account
+- 1 test customer account
+- 10 food categories
+- 30 food items with real Unsplash images
+
+---
+
+## Database Configuration
+
+1. Copy the example file:
+```bash
+cp src/main/resources/db.properties.example src/main/resources/db.properties
+```
+
+2. Edit `src/main/resources/db.properties` with your MySQL credentials:
+```properties
+db.url=jdbc:mysql://localhost:3306/foodhub_db
+db.username=root
+db.password=YOUR_MYSQL_PASSWORD
+db.driver=com.mysql.cj.jdbc.Driver
+```
+
+> ⚠️ **Important**: Never commit `db.properties` to Git. It contains your real database password.
+
+---
+
+## Maven Build
+
+Compile the project:
+```bash
+mvn clean compile
+```
+
+Package the WAR:
+```bash
+mvn clean package
+```
+
+The WAR file will be generated at:
+```
+target/foodhub.war
+```
+
+---
+
+## Tomcat Deployment
+
+1. Copy `target/foodhub.war` to Tomcat's `webapps/` directory
+2. Start Tomcat
+3. Access the application at:
+
+| Page | URL |
+|------|-----|
+| Home | http://localhost:8080/foodhub/ |
+| Customer Login | http://localhost:8080/foodhub/login |
+| Admin Login | http://localhost:8080/foodhub/admin-login |
+
+---
+
+## Test Credentials
+
+> ⚠️ These are **development-only** credentials. Change them in production.
+
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | admin@foodhub.com | Admin@123 |
+| Customer | customer@foodhub.com | Customer@123 |
+
+---
+
+## Application Screens
+
+### Customer Flow
+1. **Home** — Hero section, popular dishes, browse categories
+2. **Menu** — Search, category filter, veg-only, price/rating sort
+3. **Food Details** — Full description, ingredients, rating, add to cart
+4. **Cart** — Item list, quantity controls, order summary with tax/delivery
+5. **Checkout** — Delivery address, order review, place order (COD)
+6. **Orders** — Order history with status tracking
+7. **Profile** — View and update personal information
+
+### Admin Flow
+1. **Dashboard** — Stats overview (users, foods, orders, revenue)
+2. **Food Management** — Add, edit, delete, toggle availability, search
+3. **Category Management** — Add, edit, safe delete
+4. **Order Management** — View all, filter by status, update status
+5. **User Management** — View all, search, enable/disable accounts
+
+---
+
+## Security Features
+
+| Feature | Implementation |
+|---------|---------------|
+| Password Storage | BCrypt hashing (jBCrypt 0.4) |
+| CSRF Protection | Session-stored UUID tokens validated on all POST requests |
+| Session Fixation | Session rotation on authentication |
+| Authentication | Servlet Filters on `/customer/*` and `/admin/*` |
+| Authorization | Resource ownership checks (users access only their own data) |
+| SQL Injection | PreparedStatement for all database queries |
+| XSS Prevention | `<c:out>` for rendering user-generated content |
+| Image URL Safety | Rejects `javascript:`, `data:`, `file:` URL schemes |
+| Error Handling | Custom error pages, no stack traces exposed to users |
+| Order Integrity | JDBC transactions with rollback on failure |
+| Input Validation | Server-side validation for all forms |
+| Status Validation | Strict order status transition enforcement |
+
+---
+
+## Future Enhancements
+
+- [ ] Online payment integration (Razorpay/Stripe)
+- [ ] Real-time order tracking with WebSockets
+- [ ] Email notifications (order confirmation, status updates)
+- [ ] Restaurant multi-tenancy
+- [ ] Food reviews and user ratings
+- [ ] Address auto-complete with Google Maps
+- [ ] Wishlist/Favorites
+- [ ] Coupon/Discount system
+- [ ] Connection pooling (HikariCP)
+- [ ] API endpoints for mobile apps
+
+---
+
+## Author
+
+Built as a demonstration of fundamental Java Web development using:
+HTML • CSS • JavaScript • Core Java • OOP • Collections • Exception Handling • JDBC • SQL • MySQL • Servlets • JSP • JSTL • EL • HTTP Sessions • Filters • Authentication • Authorization • MVC • DAO Pattern • Service Layer • CRUD • Transactions • Password Hashing • Server-side Validation
