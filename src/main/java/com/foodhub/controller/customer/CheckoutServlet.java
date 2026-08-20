@@ -60,6 +60,7 @@ public class CheckoutServlet extends HttpServlet {
         String city = request.getParameter("city");
         String pincode = request.getParameter("pincode");
         String notes = request.getParameter("notes");
+        String paymentMethod = request.getParameter("paymentMethod");
         
         if (name == null || name.trim().isEmpty() ||
             phone == null || phone.trim().isEmpty() ||
@@ -79,7 +80,7 @@ public class CheckoutServlet extends HttpServlet {
         }
         
         try {
-            int orderId = orderService.placeOrder(user.getId(), name, phone, addressLine, city, pincode, notes);
+            int orderId = orderService.placeOrder(user.getId(), name, phone, addressLine, city, pincode, notes, paymentMethod);
             request.getSession().setAttribute("cartItemCount", 0);
             response.sendRedirect(request.getContextPath() + "/customer/order-success?id=" + orderId);
         } catch (Exception e) {

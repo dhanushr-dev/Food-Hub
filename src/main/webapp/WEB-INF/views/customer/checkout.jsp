@@ -131,12 +131,33 @@
                     <span style="color:var(--primary);">₹<fmt:formatNumber value="${total}" type="number" minFractionDigits="2" maxFractionDigits="2"/></span>
                 </div>
                 
-                <div style="background:#FFFBEB; padding:0.85rem 1rem; border-radius:8px; border:1px solid #FCD34D; margin-bottom:1.25rem; font-size:0.875rem; color:#92400E;">
-                    <strong>🎁 Wallet Balance Available:</strong> ₹<fmt:formatNumber value="${sessionScope.user.walletBalance}" type="number" minFractionDigits="2" maxFractionDigits="2"/>
-                </div>
+                <div style="margin-bottom:1.5rem;">
+                    <label style="display:block; font-weight:700; color:var(--secondary); margin-bottom:0.75rem; font-size:1rem;">Select Payment Method</label>
+                    <div style="display:flex; flex-direction:column; gap:0.75rem;">
+                        <label style="display:flex; align-items:center; gap:0.75rem; padding:0.85rem 1rem; border:1.5px solid var(--border); border-radius:10px; cursor:pointer; background:var(--bg); transition:0.2s;">
+                            <input type="radio" name="paymentMethod" value="COD" checked style="accent-color:var(--primary);">
+                            <div>
+                                <div style="font-weight:600; color:var(--secondary);">💵 Cash on Delivery (COD)</div>
+                                <div style="font-size:0.8rem; color:var(--text-secondary);">Pay cash or UPI upon delivery</div>
+                            </div>
+                        </label>
 
-                <div style="background:var(--primary-bg); padding:1rem; border-radius:8px; border:1px solid var(--primary-light); margin-bottom:1.5rem; font-size:0.9rem; color:var(--primary-dark);">
-                    <strong>💵 Payment Method:</strong> Cash on Delivery (COD)
+                        <label style="display:flex; align-items:center; gap:0.75rem; padding:0.85rem 1rem; border:1.5px solid var(--border); border-radius:10px; cursor:pointer; background:var(--bg); transition:0.2s;">
+                            <input type="radio" name="paymentMethod" value="WALLET" style="accent-color:var(--primary);">
+                            <div>
+                                <div style="font-weight:600; color:var(--secondary);">👛 FoodHub Wallet Balance</div>
+                                <div style="font-size:0.8rem; color:#059669; font-weight:500;">Available Balance: ₹<fmt:formatNumber value="${sessionScope.user.walletBalance}" type="number" minFractionDigits="2" maxFractionDigits="2"/></div>
+                            </div>
+                        </label>
+
+                        <label style="display:flex; align-items:center; gap:0.75rem; padding:0.85rem 1rem; border:1.5px solid var(--border); border-radius:10px; cursor:pointer; background:var(--bg); transition:0.2s;">
+                            <input type="radio" name="paymentMethod" value="UPI" style="accent-color:var(--primary);">
+                            <div>
+                                <div style="font-weight:600; color:var(--secondary);">📱 Online UPI / Credit / Debit Card</div>
+                                <div style="font-size:0.8rem; color:var(--text-secondary);">Instant secure online payment</div>
+                            </div>
+                        </label>
+                    </div>
                 </div>
 
                 <button type="submit" class="btn btn-primary" style="width:100%; text-align:center; padding:1rem; font-size:1.1rem;">Place Order Now &rarr;</button>

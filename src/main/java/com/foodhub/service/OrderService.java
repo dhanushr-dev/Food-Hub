@@ -31,12 +31,20 @@ public class OrderService {
     );
 
     public int placeOrder(int userId, String name, String phone, String addressLine, String city, String pincode, String notes) throws Exception {
+        return placeOrder(userId, name, phone, addressLine, city, pincode, notes, "COD");
+    }
+
+    public int placeOrder(int userId, String name, String phone, String addressLine, String city, String pincode, String notes, String paymentMethod) throws Exception {
         if (name == null || name.trim().isEmpty() ||
             phone == null || phone.trim().isEmpty() ||
             addressLine == null || addressLine.trim().isEmpty() ||
             city == null || city.trim().isEmpty() ||
             pincode == null || !pincode.matches("^\\d{6}$")) {
             throw new IllegalArgumentException("Invalid address details provided.");
+        }
+
+        if (paymentMethod == null || paymentMethod.trim().isEmpty()) {
+            paymentMethod = "COD";
         }
 
         Address address = new Address();
@@ -88,6 +96,25 @@ public class OrderService {
             double tax = cartService.calculateTax(subtotal);
             double total = cartService.calculateTotal(subtotal, deliveryCharge, tax);
 
+            // Handle Wallet Payment Deduction
+            if ("WALLET".equalsIgnoreCase(paymentMethod)) {
+                com.foodhub.dao.UserDAO userDAO = new com.foodhub.dao.UserDAO();
+                com.foodhub.model.User user = userDAO.findById(userId);
+                if (user == null || user.getWalletBalance() < total) {
+                    double currentBal = (user != null) ? user.getWalletBalance() : 0.0;
+                    throw new IllegalStateException("Insufficient Wallet Balance (₹" + String.format("%.2f", currentBal) + "). Please select COD or top up your wallet.");
+                }
+                double newBal = user.getWalletBalance() - total;
+                userDAO.updateWalletAndPoints(userId, newBal, user.getRewardPoints());
+                
+                com.foodhub.model.WalletTransaction tx = new com.foodhub.model.WalletTransaction();
+                tx.setUserId(userId);
+                tx.setAmount(total);
+                tx.setType("ORDER_PAYMENT");
+                tx.setDescription("Paid for order using FoodHub Wallet");
+                new com.foodhub.dao.WalletDAO().addTransaction(tx);
+            }
+
             Order order = new Order();
             order.setUserId(userId);
             order.setAddressId(addressId);
@@ -96,7 +123,7 @@ public class OrderService {
             order.setTax(tax);
             order.setTotal(total);
             order.setStatus("PENDING");
-            order.setPaymentMethod("COD");
+            order.setPaymentMethod(paymentMethod.toUpperCase());
             order.setNotes(notes);
 
             int orderId = orderDAO.createOrder(order, connection);
@@ -199,7 +226,20 @@ public class OrderService {
         
         if (!validTransition) return false;
         
-        return orderDAO.updateStatus(orderId, newStatus);
+        boolean updated = orderDAO.updateStatus(orderId, newStatus);
+        
+        // Auto Refund to Wallet if order paid via Wallet or Online is Cancelled
+        if (updated && newStatus.equals("CANCELLED")) {
+            if ("WALLET".equalsIgnoreCase(order.getPaymentMethod()) || "ONLINE".equalsIgnoreCase(order.getPaymentMethod()) || "UPI".equalsIgnoreCase(order.getPaymentMethod())) {
+                try {
+                    new WalletService().refundWallet(order.getUserId(), order.getTotal(), orderId);
+                } catch (Exception ex) {
+                    // Non-blocking log
+                }
+            }
+        }
+        
+        return updated;
     }
 
     public Map<String, Object> getDashboardStats() {

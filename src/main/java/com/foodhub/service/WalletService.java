@@ -68,6 +68,22 @@ public class WalletService {
         return null;
     }
 
+    public void refundWallet(int userId, double amount, int orderId) {
+        if (amount <= 0) return;
+        User user = userDAO.findById(userId);
+        if (user != null) {
+            double newBalance = user.getWalletBalance() + amount;
+            userDAO.updateWalletAndPoints(userId, newBalance, user.getRewardPoints());
+
+            WalletTransaction tx = new WalletTransaction();
+            tx.setUserId(userId);
+            tx.setAmount(amount);
+            tx.setType("REFUND");
+            tx.setDescription("Refund for cancelled order #" + orderId);
+            walletDAO.addTransaction(tx);
+        }
+    }
+
     public List<WalletTransaction> getUserTransactions(int userId) {
         return walletDAO.getTransactionsByUserId(userId);
     }
