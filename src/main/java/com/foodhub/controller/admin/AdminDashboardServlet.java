@@ -49,6 +49,23 @@ public class AdminDashboardServlet extends HttpServlet {
         List<Double> weeklyRevenue = orderDAO.getWeeklyRevenueByAdminId(adminId);
         Map<String, Integer> catDist = foodDAO.getCategoryDistributionByAdminId(adminId);
 
+        // Build dynamic day labels for the rolling last 7 days (e.g., ['Sun, Aug 16', ..., 'Yesterday', 'Today'])
+        java.time.LocalDate todayDate = java.time.LocalDate.now();
+        java.time.format.DateTimeFormatter dayFmt = java.time.format.DateTimeFormatter.ofPattern("EEE, MMM d");
+        StringBuilder dayLabelsJson = new StringBuilder("[");
+        for (int i = 6; i >= 0; i--) {
+            if (i == 0) {
+                dayLabelsJson.append("'Today'");
+            } else if (i == 1) {
+                dayLabelsJson.append("'Yesterday'");
+            } else {
+                java.time.LocalDate d = todayDate.minusDays(i);
+                dayLabelsJson.append("'").append(d.format(dayFmt)).append("'");
+            }
+            if (i > 0) dayLabelsJson.append(",");
+        }
+        dayLabelsJson.append("]");
+
         StringBuilder revDataJson = new StringBuilder("[");
         for (int i = 0; i < weeklyRevenue.size(); i++) {
             revDataJson.append(weeklyRevenue.get(i));
@@ -71,6 +88,7 @@ public class AdminDashboardServlet extends HttpServlet {
         catLabelsJson.append("]");
         catDataJson.append("]");
 
+        request.setAttribute("dayLabelsJson", dayLabelsJson.toString());
         request.setAttribute("revenueDataJson", revDataJson.toString());
         request.setAttribute("categoryLabelsJson", catLabelsJson.toString());
         request.setAttribute("categoryDataJson", catDataJson.toString());

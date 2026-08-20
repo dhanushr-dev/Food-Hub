@@ -172,7 +172,7 @@
     new Chart(ctx1, {
         type: 'bar',
         data: {
-            labels: ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Today'],
+            labels: ${not empty dayLabelsJson ? dayLabelsJson : "['Day 6', 'Day 5', 'Day 4', 'Day 3', 'Day 2', 'Yesterday', 'Today']"},
             datasets: [{
                 label: 'Revenue (₹)',
                 data: ${not empty revenueDataJson ? revenueDataJson : '[0,0,0,0,0,0,0]'},
