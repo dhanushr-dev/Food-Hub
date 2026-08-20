@@ -33,23 +33,29 @@ public class DBConnection {
             } else {
                 Properties props = new Properties();
                 try (java.io.InputStream in = DBConnection.class.getClassLoader().getResourceAsStream("db.properties")) {
-                    if (in == null) {
-                        throw new RuntimeException("Unable to find db.properties");
+                    if (in != null) {
+                        props.load(in);
+                        String driver = props.getProperty("db.driver");
+                        Class.forName(driver);
+                        url = props.getProperty("db.url");
+                        username = props.getProperty("db.username");
+                        password = props.getProperty("db.password");
+                    } else {
+                        System.err.println("Warning: db.properties not found and no environment variables present.");
                     }
-                    props.load(in);
-                    String driver = props.getProperty("db.driver");
-                    Class.forName(driver);
-                    url = props.getProperty("db.url");
-                    username = props.getProperty("db.username");
-                    password = props.getProperty("db.password");
                 }
             }
         } catch (java.io.IOException | ClassNotFoundException e) {
-            throw new RuntimeException("Error initializing database connection settings", e);
+            System.err.println("Database driver loading failed: " + e.getMessage());
         }
     }
 
     public static Connection getConnection() throws SQLException {
+        if (url == null) {
+            throw new SQLException("Database connection URL is not configured. Please verify that either: " +
+                                  "1) Railway MySQL environment variables are set on this service, OR " +
+                                  "2) A valid db.properties file exists in the resources folder.");
+        }
         return DriverManager.getConnection(url, username, password);
     }
 }
