@@ -17,21 +17,34 @@ public class DBConnection {
     }
 
     static {
-        Properties props = new Properties();
-        try (InputStream in = DBConnection.class.getClassLoader().getResourceAsStream("db.properties")) {
-            if (in == null) {
-                throw new RuntimeException("Unable to find db.properties");
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            
+            String mysqlHost = System.getenv("MYSQLHOST");
+            String mysqlPort = System.getenv("MYSQLPORT");
+            String mysqlUser = System.getenv("MYSQLUSER");
+            String mysqlPassword = System.getenv("MYSQLPASSWORD");
+            String mysqlDb = System.getenv("MYSQLDATABASE");
+
+            if (mysqlHost != null && mysqlUser != null) {
+                url = "jdbc:mysql://" + mysqlHost + ":" + mysqlPort + "/" + mysqlDb + "?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
+                username = mysqlUser;
+                password = mysqlPassword;
+            } else {
+                Properties props = new Properties();
+                try (java.io.InputStream in = DBConnection.class.getClassLoader().getResourceAsStream("db.properties")) {
+                    if (in == null) {
+                        throw new RuntimeException("Unable to find db.properties");
+                    }
+                    props.load(in);
+                    String driver = props.getProperty("db.driver");
+                    Class.forName(driver);
+                    url = props.getProperty("db.url");
+                    username = props.getProperty("db.username");
+                    password = props.getProperty("db.password");
+                }
             }
-            props.load(in);
-            
-            String driver = props.getProperty("db.driver");
-            Class.forName(driver);
-            
-            url = props.getProperty("db.url");
-            username = props.getProperty("db.username");
-            password = props.getProperty("db.password");
-            
-        } catch (IOException | ClassNotFoundException e) {
+        } catch (java.io.IOException | ClassNotFoundException e) {
             throw new RuntimeException("Error initializing database connection settings", e);
         }
     }
