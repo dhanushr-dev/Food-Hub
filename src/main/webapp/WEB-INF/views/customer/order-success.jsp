@@ -36,6 +36,7 @@
     </nav>
 
     <main class="container py-5 text-center" style="max-width:650px;">
+      <div class="web-only-view">
         <div style="width:80px; height:80px; background:#e8f5e9; color:#2e7d32; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:2.5rem; margin:0 auto 1.5rem; border:2px solid #a5d6a7;">
             ✓
         </div>
@@ -49,7 +50,7 @@
         <div style="background:white; padding:2rem; border-radius:var(--radius-lg); box-shadow:var(--shadow); border:1px solid var(--border-light); text-align:left; margin-bottom:2rem;">
             <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid var(--border-light); padding-bottom:0.75rem; margin-bottom:1rem;">
                 <h3 style="font-size:1.2rem; color:var(--secondary); margin:0; font-family:'Outfit', sans-serif;">Order Summary Receipt</h3>
-                <button type="button" onclick="window.print()" class="btn btn-outline btn-sm" style="padding:0.35rem 0.85rem; border-radius:50px; font-weight:700;">🖨️ Print Receipt</button>
+                <button type="button" onclick="window.print()" class="btn btn-outline btn-sm" style="padding:0.35rem 0.85rem; border-radius:50px; font-weight:700;">🖨️ Print Tax Invoice</button>
             </div>
             
             <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
@@ -70,6 +71,110 @@
             <a href="${pageContext.request.contextPath}/customer/order-details?id=${order.id}" class="btn btn-primary">Track Live Order Status &rarr;</a>
             <a href="${pageContext.request.contextPath}/menu" class="btn btn-outline">Order More Food</a>
         </div>
+      </div>
+
+      <!-- Dedicated Printable Official Tax Invoice Container -->
+      <div class="printable-tax-receipt" style="text-align:left;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #000; padding-bottom:1rem; margin-bottom:1.5rem;">
+              <div>
+                  <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.35rem;">
+                      <img src="${pageContext.request.contextPath}/images/logo.png" alt="FoodHub Logo" style="height:44px; width:44px; border-radius:8px; object-fit:cover;">
+                      <span style="font-family:'Outfit', sans-serif; font-size:1.75rem; font-weight:800; color:#000;">FoodHub Restaurant</span>
+                  </div>
+                  <p style="margin:0; font-size:0.85rem; color:#333; line-height:1.4;">
+                      123 Gourmet Street, Food Plaza, City - 560001<br>
+                      GSTIN: 29AAAAA0000A1Z5 | FSSAI Lic No: 11223344556677<br>
+                      Support: support@foodhub.com | Phone: +91 98765 43210
+                  </p>
+              </div>
+              <div style="text-align:right;">
+                  <h2 style="margin:0; font-size:1.4rem; font-weight:800; text-transform:uppercase; letter-spacing:1px; color:#000;">TAX INVOICE</h2>
+                  <div style="font-size:0.85rem; margin-top:0.25rem; font-weight:700; color:#333;">ORIGINAL FOR RECIPIENT</div>
+                  <div style="font-size:0.85rem; color:#444; margin-top:0.35rem;">
+                      Invoice No: <strong>INV-2026-${order.id}</strong><br>
+                      Date: <strong><fmt:formatDate value="${order.createdAt}" pattern="dd MMM yyyy, hh:mm a"/></strong>
+                  </div>
+              </div>
+          </div>
+
+          <table style="width:100%; border-collapse:collapse; margin-bottom:1.5rem; font-size:0.9rem; border:1px solid #000;">
+              <tr style="background:#f8fafc;">
+                  <td style="padding:0.65rem; border:1px solid #000; width:50%; vertical-align:top;">
+                      <strong style="color:#000; display:block; margin-bottom:0.25rem; text-transform:uppercase;">BILLED TO / DELIVER TO:</strong>
+                      <strong>Name:</strong> <c:out value="${order.address.name != null ? order.address.name : order.userName}"/><br>
+                      <strong>Phone:</strong> <c:out value="${order.address.phone}"/><br>
+                      <strong>Address:</strong> <c:out value="${order.address.addressLine}"/><br>
+                      <strong>Location:</strong> <c:out value="${order.address.city}"/> - <c:out value="${order.address.pincode}"/>
+                  </td>
+                  <td style="padding:0.65rem; border:1px solid #000; width:50%; vertical-align:top;">
+                      <strong style="color:#000; display:block; margin-bottom:0.25rem; text-transform:uppercase;">ORDER DETAILS:</strong>
+                      <strong>Customer Order ID:</strong> #${order.userOrderNo}<br>
+                      <strong>System Reference ID:</strong> #${order.id}<br>
+                      <strong>Payment Method:</strong> <c:out value="${order.paymentMethod}"/><br>
+                      <strong>Order Status:</strong> <c:out value="${order.status}"/>
+                  </td>
+              </tr>
+          </table>
+
+          <table style="width:100%; border-collapse:collapse; margin-bottom:1.5rem; font-size:0.9rem; border:1px solid #000;">
+              <thead>
+                  <tr style="background:#f1f5f9; border-bottom:2px solid #000;">
+                      <th style="padding:0.6rem; text-align:center; border:1px solid #000; width:8%;">#</th>
+                      <th style="padding:0.6rem; text-align:left; border:1px solid #000;">Item Description</th>
+                      <th style="padding:0.6rem; text-align:center; border:1px solid #000; width:12%;">HSN/SAC</th>
+                      <th style="padding:0.6rem; text-align:center; border:1px solid #000; width:10%;">Qty</th>
+                      <th style="padding:0.6rem; text-align:right; border:1px solid #000; width:18%;">Unit Price (₹)</th>
+                      <th style="padding:0.6rem; text-align:right; border:1px solid #000; width:20%;">Amount (₹)</th>
+                  </tr>
+              </thead>
+              <tbody>
+                  <c:forEach var="item" items="${order.items}" varStatus="status">
+                      <tr>
+                          <td style="padding:0.6rem; text-align:center; border:1px solid #000;">${status.index + 1}</td>
+                          <td style="padding:0.6rem; text-align:left; border:1px solid #000; font-weight:600;"><c:out value="${item.foodName}"/></td>
+                          <td style="padding:0.6rem; text-align:center; border:1px solid #000; color:#555;">210690</td>
+                          <td style="padding:0.6rem; text-align:center; border:1px solid #000;">${item.quantity}</td>
+                          <td style="padding:0.6rem; text-align:right; border:1px solid #000;">₹<fmt:formatNumber value="${item.foodPrice}" type="number" minFractionDigits="2" maxFractionDigits="2"/></td>
+                          <td style="padding:0.6rem; text-align:right; border:1px solid #000; font-weight:700;">₹<fmt:formatNumber value="${item.itemTotal}" type="number" minFractionDigits="2" maxFractionDigits="2"/></td>
+                      </tr>
+                  </c:forEach>
+              </tbody>
+          </table>
+
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:2rem;">
+              <div style="width:55%; font-size:0.85rem; color:#444;">
+                  <strong>Notes & Terms:</strong><br>
+                  1. Prices are inclusive of all GST taxes.<br>
+                  2. This is an official computer-generated Tax Invoice.<br>
+                  3. Thank you for ordering with FoodHub!
+              </div>
+              <div style="width:40%;">
+                  <table style="width:100%; border-collapse:collapse; font-size:0.9rem;">
+                      <tr>
+                          <td style="padding:0.4rem 0; color:#444;">Item Subtotal:</td>
+                          <td style="padding:0.4rem 0; text-align:right; font-weight:600;">₹<fmt:formatNumber value="${order.subtotal}" type="number" minFractionDigits="2" maxFractionDigits="2"/></td>
+                      </tr>
+                      <tr>
+                          <td style="padding:0.4rem 0; color:#444;">Delivery Charge:</td>
+                          <td style="padding:0.4rem 0; text-align:right; font-weight:600;">
+                              <c:choose>
+                                  <c:when test="${order.deliveryCharge == 0}">FREE</c:when>
+                                  <c:otherwise>₹<fmt:formatNumber value="${order.deliveryCharge}" type="number" minFractionDigits="2" maxFractionDigits="2"/></c:otherwise>
+                              </c:choose>
+                          </td>
+                      </tr>
+                      <tr>
+                          <td style="padding:0.4rem 0; color:#444;">GST Tax (5%):</td>
+                          <td style="padding:0.4rem 0; text-align:right; font-weight:600;">₹<fmt:formatNumber value="${order.tax}" type="number" minFractionDigits="2" maxFractionDigits="2"/></td>
+                      </tr>
+                      <tr style="border-top:2px solid #000; border-bottom:2px solid #000; font-size:1.15rem; font-weight:800;">
+                          <td style="padding:0.6rem 0; color:#000;">GRAND TOTAL:</td>
+                          <td style="padding:0.6rem 0; text-align:right; color:#000;">₹<fmt:formatNumber value="${order.total}" type="number" minFractionDigits="2" maxFractionDigits="2"/></td>
+                      </tr>
+                  </table>
+              </div>
+          </div>
+      </div>
     </main>
 
     <footer class="footer">

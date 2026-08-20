@@ -2305,22 +2305,49 @@ body.dark-mode .badge-converted {
 /* ==========================================================================
    Print Media Styles for Printable Order Receipts
    ========================================================================== */
+.printable-tax-receipt {
+  display: none;
+}
+
 @media print {
-  .navbar, .footer, .btn, .theme-toggle-btn, .breadcrumb, nav, footer {
+  @page {
+    margin: 10mm;
+    size: A4 portrait;
+  }
+  
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide webpage header, navbar, footer, buttons, tracking bars, and non-receipt UI */
+  .navbar, .footer, .nav-toggle, .theme-toggle-btn, .btn, .no-print,
+  button, iframe, .live-tracking-bar, .hero-section,
+  body > header, body > footer, .menu-header, .filter-bar, .nav-links {
     display: none !important;
   }
-  body {
-    background: white !important;
-    color: black !important;
-    padding: 0 !important;
-    margin: 0 !important;
+
+  /* Hide interactive web UI elements inside order-details / order-success */
+  .web-only-view {
+    display: none !important;
   }
-  .container, .page-order-details {
-    max-width: 100% !important;
+
+  /* Force display of Official Tax Invoice Container */
+  .printable-tax-receipt {
+    display: block !important;
     width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    padding: 10px !important;
+    background: #ffffff !important;
+    color: #000000 !important;
     box-shadow: none !important;
     border: none !important;
-    padding: 0 !important;
   }
 }
 
