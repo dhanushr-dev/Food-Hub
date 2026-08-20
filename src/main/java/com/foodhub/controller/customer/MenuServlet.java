@@ -76,6 +76,14 @@ public class MenuServlet extends HttpServlet {
         request.setAttribute("sortBy", sortBy);
         request.setAttribute("vegOnly", vegOnly);
 
+        com.foodhub.model.User user = (com.foodhub.model.User) request.getSession().getAttribute("user");
+        if (user != null) {
+            com.foodhub.dao.WishlistDAO wishlistDAO = new com.foodhub.dao.WishlistDAO();
+            java.util.List<Integer> wishlistFoodIds = wishlistDAO.getWishlistByUser(user.getId())
+                .stream().map(FoodItem::getId).collect(Collectors.toList());
+            request.setAttribute("wishlistFoodIds", wishlistFoodIds);
+        }
+
         request.getRequestDispatcher("/WEB-INF/views/customer/menu.jsp").forward(request, response);
     }
 }

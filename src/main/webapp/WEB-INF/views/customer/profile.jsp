@@ -22,6 +22,7 @@
           <li><a href="${pageContext.request.contextPath}/home" class="nav-link">Home</a></li>
           <li><a href="${pageContext.request.contextPath}/menu" class="nav-link">Menu</a></li>
           <c:if test="${not empty sessionScope.user}">
+            <li><a href="${pageContext.request.contextPath}/customer/wishlist" class="nav-link">Wishlist</a></li>
             <li><a href="${pageContext.request.contextPath}/customer/orders" class="nav-link">My Orders</a></li>
             <li><a href="${pageContext.request.contextPath}/customer/cart" class="nav-link cart-icon-wrapper">Cart</a></li>
             <li><a href="${pageContext.request.contextPath}/customer/profile" class="nav-link active">Profile</a></li>

@@ -21,6 +21,7 @@
           <li><a href="${pageContext.request.contextPath}/home" class="nav-link">Home</a></li>
           <li><a href="${pageContext.request.contextPath}/menu" class="nav-link active">Menu</a></li>
           <c:if test="${not empty sessionScope.user}">
+            <li><a href="${pageContext.request.contextPath}/customer/wishlist" class="nav-link">Wishlist</a></li>
             <li><a href="${pageContext.request.contextPath}/customer/orders" class="nav-link">My Orders</a></li>
             <li>
               <a href="${pageContext.request.contextPath}/customer/cart" class="nav-link cart-icon-wrapper">
@@ -98,6 +99,11 @@
                             <button type="button" class="qty-btn-plus" style="width:36px; height:36px; border-radius:50%; border:none; background:var(--primary-bg); color:var(--primary); font-weight:700; cursor:pointer;">+</button>
                         </div>
                         <button type="submit" class="btn btn-primary btn-lg">Add to Cart</button>
+                        <c:if test="${not empty sessionScope.user}">
+                            <button type="button" id="detailsWishlistBtn" class="btn" style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:12px; padding:0.75rem 1rem; font-size:1.5rem; line-height:1; cursor:pointer;" onclick="toggleDetailsWishlist(${food.id})" title="${isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}">
+                                ${isWishlisted ? '❤️' : '🤍'}
+                            </button>
+                        </c:if>
                     </form>
                 </c:if>
                 <div style="margin-top:2rem;">
@@ -191,5 +197,42 @@
         </div>
     </footer>
     <script src="${pageContext.request.contextPath}/js/app.js?v=2.0"></script>
+    <script>
+        function toggleDetailsWishlist(foodId) {
+            const btn = document.getElementById('detailsWishlistBtn');
+            const formData = new URLSearchParams();
+            formData.append('foodId', foodId);
+            formData.append('csrfToken', '${sessionScope.csrfToken}');
+
+            fetch('${pageContext.request.contextPath}/customer/wishlist/toggle', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: formData.toString()
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                }
+                throw new Error('Unauthorized or network error');
+            })
+            .then(data => {
+                if (data.status === 'success') {
+                    if (data.action === 'added') {
+                        btn.textContent = '❤️';
+                        btn.title = 'Remove from Wishlist';
+                    } else {
+                        btn.textContent = '🤍';
+                        btn.title = 'Add to Wishlist';
+                    }
+                }
+            })
+            .catch(error => {
+                console.error(error);
+                alert('Please log in to add items to your wishlist.');
+            });
+        }
+    </script>
 </body>
 </html>

@@ -231,3 +231,15 @@ INSERT INTO reviews (user_id, food_id, user_name, rating, comment) VALUES
 (1, 1, 'John Doe', 5, 'Super fresh Margherita pizza! Cheese quality was top notch.'),
 (1, 7, 'John Doe', 5, 'Authentic biryani flavor and very generous chicken portion.'),
 (1, 14, 'John Doe', 4, 'Creamy paneer butter masala, paired perfectly with butter naan.');
+
+-- 11. wishlist
+CREATE TABLE wishlist (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    food_id INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (food_id) REFERENCES food_items(id) ON DELETE CASCADE,
+    UNIQUE KEY uk_user_food (user_id, food_id),
+    INDEX idx_user (user_id)
+) ENGINE=InnoDB;

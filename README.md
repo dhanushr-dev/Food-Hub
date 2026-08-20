@@ -22,7 +22,8 @@ This project demonstrates fundamental Java Web development concepts without rely
 - 📋 Full menu with search, category filter, veg-only filter, and price/rating sorting
 - 🍕 Detailed food pages with image, description, ingredients, and ratings
 - 🛒 Shopping cart with add, update quantity, remove, and clear operations
-- 💳 Checkout with delivery details and Cash on Delivery (COD)
+- 💳 Interactive checkout with delivery details, Cash on Delivery, and Mock UPI/Card Payment Gateway
+- ❤️ Wishlist / Favorites system to heart items and view them in a dedicated favorites list
 - 📦 Order history and detailed order tracking
 - 👤 Profile management (name, phone, address)
 
@@ -298,13 +299,13 @@ target/foodhub.war
 
 ## Future Enhancements
 
-- [ ] Online payment integration (Razorpay/Stripe)
+- [x] Online payment simulation (UPI/Card mock gateway)
 - [ ] Real-time order tracking with WebSockets
 - [ ] Email notifications (order confirmation, status updates)
 - [ ] Restaurant multi-tenancy
 - [ ] Food reviews and user ratings
 - [ ] Address auto-complete with Google Maps
-- [ ] Wishlist/Favorites
+- [x] Wishlist/Favorites
 - [ ] Coupon/Discount system
 - [ ] Connection pooling (HikariCP)
 - [ ] API endpoints for mobile apps

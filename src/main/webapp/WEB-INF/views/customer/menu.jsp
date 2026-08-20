@@ -22,6 +22,7 @@
           <li><a href="${pageContext.request.contextPath}/home" class="nav-link">Home</a></li>
           <li><a href="${pageContext.request.contextPath}/menu" class="nav-link active">Menu</a></li>
           <c:if test="${not empty sessionScope.user}">
+            <li><a href="${pageContext.request.contextPath}/customer/wishlist" class="nav-link">Wishlist</a></li>
             <li><a href="${pageContext.request.contextPath}/customer/orders" class="nav-link">My Orders</a></li>
             <li>
               <a href="${pageContext.request.contextPath}/customer/cart" class="nav-link cart-icon-wrapper">
@@ -110,7 +111,14 @@
                             <div class="food-card-body">
                                 <div class="food-card-header">
                                     <span class="badge ${food.veg ? 'badge-veg' : 'badge-nonveg'}">${food.veg ? 'Veg' : 'Non-Veg'}</span>
-                                    <span class="rating">★ ${food.rating}</span>
+                                    <div style="display:flex; align-items:center; gap:0.5rem;">
+                                        <span class="rating">★ ${food.rating}</span>
+                                        <c:set var="isFav" value="false"/>
+                                        <c:if test="${not empty sessionScope.user && wishlistFoodIds.contains(food.id)}">
+                                            <c:set var="isFav" value="true"/>
+                                        </c:if>
+                                        <button type="button" class="wishlist-heart-btn" onclick="toggleWishlist(this, ${food.id})" style="background:none; border:none; color:#ef4444; font-size:1.25rem; cursor:pointer; padding:0; transition: transform 0.2s;" title="${isFav ? 'Remove from Wishlist' : 'Add to Wishlist'}">${isFav ? '❤️' : '🤍'}</button>
+                                    </div>
                                 </div>
                                 <h3><a href="${pageContext.request.contextPath}/food-details?id=${food.id}"><c:out value="${food.name}"/></a></h3>
                                 <p class="description"><c:out value="${food.description}"/></p>
@@ -137,5 +145,41 @@
         </div>
     </footer>
     <script src="${pageContext.request.contextPath}/js/app.js"></script>
+    <script>
+        function toggleWishlist(btn, foodId) {
+            const formData = new URLSearchParams();
+            formData.append('foodId', foodId);
+            formData.append('csrfToken', '${sessionScope.csrfToken}');
+
+            fetch('${pageContext.request.contextPath}/customer/wishlist/toggle', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: formData.toString()
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                }
+                throw new Error('Unauthorized or network error');
+            })
+            .then(data => {
+                if (data.status === 'success') {
+                    if (data.action === 'added') {
+                        btn.textContent = '❤️';
+                        btn.title = 'Remove from Wishlist';
+                    } else {
+                        btn.textContent = '🤍';
+                        btn.title = 'Add to Wishlist';
+                    }
+                }
+            })
+            .catch(error => {
+                console.error(error);
+                alert('Please log in to add items to your wishlist.');
+            });
+        }
+    </script>
 </body>
 </html>

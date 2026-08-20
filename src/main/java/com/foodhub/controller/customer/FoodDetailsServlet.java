@@ -33,8 +33,15 @@ public class FoodDetailsServlet extends HttpServlet {
                 FoodItem food = foodService.getById(id);
                 if (food != null) {
                     List<Review> reviews = reviewService.getReviewsForFood(id);
+                    boolean isWishlisted = false;
+                    com.foodhub.model.User user = (com.foodhub.model.User) request.getSession().getAttribute("user");
+                    if (user != null) {
+                        com.foodhub.dao.WishlistDAO wishlistDAO = new com.foodhub.dao.WishlistDAO();
+                        isWishlisted = wishlistDAO.isWishlisted(user.getId(), food.getId());
+                    }
                     request.setAttribute("food", food);
                     request.setAttribute("reviews", reviews);
+                    request.setAttribute("isWishlisted", isWishlisted);
                     request.getRequestDispatcher("/WEB-INF/views/customer/food-details.jsp").forward(request, response);
                     return;
                 }
