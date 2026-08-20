@@ -2325,17 +2325,17 @@ body.dark-mode .badge-converted {
     print-color-adjust: exact !important;
   }
 
-  /* Hide everything on the webpage during print */
-  body * {
+  /* Hide webpage header, navbar, footer, buttons, tracking bars, and web-only content */
+  .navbar, .footer, .nav-toggle, .theme-toggle-btn, .btn, .no-print,
+  button, iframe, .live-tracking-bar, .hero-section,
+  header, footer, nav, .web-only-view, .admin-sidebar, .admin-topbar {
     display: none !important;
   }
 
-  /* Make ONLY the printable tax receipt container visible */
-  body .printable-tax-receipt {
+  /* Show the printable tax receipt */
+  .printable-tax-receipt {
     display: block !important;
-    position: absolute !important;
-    left: 0 !important;
-    top: 0 !important;
+    visibility: visible !important;
     width: 100% !important;
     max-width: 100% !important;
     margin: 0 !important;
@@ -2346,23 +2346,9 @@ body.dark-mode .badge-converted {
     border: none !important;
   }
 
-  .printable-tax-receipt * {
-    display: revert !important;
-  }
-
   .printable-tax-receipt table {
-    display: table !important;
     width: 100% !important;
     border-collapse: collapse !important;
-  }
-
-  .printable-tax-receipt tr {
-    display: table-row !important;
-  }
-
-  .printable-tax-receipt td,
-  .printable-tax-receipt th {
-    display: table-cell !important;
   }
 }
 
