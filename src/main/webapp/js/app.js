@@ -1,31 +1,4 @@
 document.addEventListener('DOMContentLoaded', function() {
-    // 0. Dark Mode Theme Toggle & Persistence
-    const currentTheme = localStorage.getItem('foodhub-theme');
-    if (currentTheme === 'dark') {
-        document.body.classList.add('dark-mode');
-    }
-
-    function updateThemeBtnLabels() {
-        const isDark = document.body.classList.contains('dark-mode');
-        document.querySelectorAll('.theme-toggle-btn').forEach(b => {
-            b.innerHTML = isDark ? '☀️ Light' : '🌙 Dark';
-        });
-    }
-
-    updateThemeBtnLabels();
-
-    document.addEventListener('click', function(e) {
-        const btn = e.target.closest('.theme-toggle-btn');
-        if (btn) {
-            e.preventDefault();
-            document.body.classList.toggle('dark-mode');
-            const isDark = document.body.classList.contains('dark-mode');
-            localStorage.setItem('foodhub-theme', isDark ? 'dark' : 'light');
-            updateThemeBtnLabels();
-        }
-    });
-
-
 
     // 1. Navigation Toggle (Mobile)
     const navToggle = document.getElementById('navToggle');

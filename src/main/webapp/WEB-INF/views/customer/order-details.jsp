@@ -31,7 +31,7 @@
               </form>
             </li>
           </c:if>
-          <li><button type="button" class="theme-toggle-btn btn btn-outline btn-sm" style="padding:0.3rem 0.75rem; border-radius:50px;">🌙 Dark</button></li>
+
         </ul>
       </div>
     </nav>

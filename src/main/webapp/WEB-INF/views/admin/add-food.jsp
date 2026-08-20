@@ -56,7 +56,6 @@
                 </div>
             </div>
             <div class="topbar-right">
-                <button type="button" class="theme-toggle-btn btn btn-outline btn-sm" style="padding:0.35rem 0.8rem; border-radius:50px; font-weight:700;">🌙 Dark</button>
                 <div class="admin-profile">
                     <div class="admin-avatar">
                         <c:out value="${empty sessionScope.admin.name ? 'A' : sessionScope.admin.name.substring(0,1)}"/>

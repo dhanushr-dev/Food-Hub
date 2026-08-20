@@ -17,23 +17,7 @@
             justify-content: center;
             padding: 20px;
         }
-        body.dark-mode {
-            background: #0F172A !important;
-        }
-        body.dark-mode .auth-card {
-            background: #1E293B !important;
-            border-color: #334155 !important;
-            color: #F8FAFC !important;
-        }
-        body.dark-mode .auth-card input {
-            background: #0F172A !important;
-            color: #F8FAFC !important;
-            border-color: #334155 !important;
-        }
-        body.dark-mode .auth-card label,
-        body.dark-mode .auth-card p {
-            color: #E2E8F0 !important;
-        }
+        
         .auth-card {
             background: #ffffff;
             border-radius: var(--radius-xl);
