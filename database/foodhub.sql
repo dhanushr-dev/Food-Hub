@@ -60,11 +60,14 @@ CREATE TABLE food_items (
     is_veg BOOLEAN DEFAULT TRUE,
     is_available BOOLEAN DEFAULT TRUE,
     rating DECIMAL(2,1) DEFAULT 0.0,
+    admin_id INT DEFAULT 1,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT,
+    FOREIGN KEY (admin_id) REFERENCES admins(id) ON DELETE CASCADE,
     INDEX idx_category (category_id),
     INDEX idx_available (is_available),
-    INDEX idx_name (name)
+    INDEX idx_name (name),
+    INDEX idx_admin (admin_id)
 ) ENGINE=InnoDB;
 
 -- 5. cart
