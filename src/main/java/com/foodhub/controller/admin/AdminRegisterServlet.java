@@ -25,6 +25,7 @@ public class AdminRegisterServlet extends HttpServlet {
             response.sendRedirect(request.getContextPath() + "/admin/dashboard");
             return;
         }
+        CsrfUtil.ensureToken(request.getSession());
         request.getRequestDispatcher("/WEB-INF/views/admin/register.jsp").forward(request, response);
     }
 
