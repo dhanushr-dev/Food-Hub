@@ -5,12 +5,26 @@ services:
     plan: free
     envVars:
       - key: MYSQLHOST
-        value: sakura.proxy.rlwy.net
+        fromService:
+          name: foodhub-db
+          type: private
+          property: host
       - key: MYSQLPORT
-        value: "28739"
+        value: "3306"
       - key: MYSQLUSER
         value: root
       - key: MYSQLPASSWORD
-        sync: false
+        value: SHPmmZcvgTvyOwmupssgmPUYsCYfDxQG
       - key: MYSQLDATABASE
+        value: foodhub_db
+
+  - type: private
+    name: foodhub-db
+    runtime: image
+    image: mysql:8.0
+    plan: free
+    envVars:
+      - key: MYSQL_ROOT_PASSWORD
+        value: SHPmmZcvgTvyOwmupssgmPUYsCYfDxQG
+      - key: MYSQL_DATABASE
         value: foodhub_db
