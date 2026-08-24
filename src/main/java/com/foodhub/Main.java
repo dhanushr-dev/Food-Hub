@@ -3,13 +3,14 @@ package com.foodhub;
 import org.apache.catalina.Context;
 import org.apache.catalina.WebResourceRoot;
 import org.apache.catalina.startup.Tomcat;
-import org.apache.catalina.webresources.DirResourceSet;
+import org.apache.catalina.webresources.JarResourceSet;
 import org.apache.catalina.webresources.StandardRoot;
 
-import java.io.File;
+import java.io.*;
 import java.net.URISyntaxException;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.nio.file.*;
+import java.util.jar.JarEntry;
+import java.util.jar.JarFile;
 
 public class Main {
 
@@ -22,26 +23,35 @@ public class Main {
         tomcat.setPort(port);
         tomcat.getConnector(); // Trigger connector initialization
 
-        // Create a temporary directory for Tomcat's work
-        Path tempDir = Files.createTempDirectory("tomcat-foodhub-");
-        tomcat.setBaseDir(tempDir.toAbsolutePath().toString());
+        // Create a temporary directory for Tomcat's base and work
+        Path baseDir = Files.createTempDirectory("tomcat-foodhub-");
+        tomcat.setBaseDir(baseDir.toAbsolutePath().toString());
 
-        // Determine the webapp directory
-        // When running from a fat JAR, webapp resources are in META-INF/resources inside the JAR.
-        // We need to extract or point to a webapp directory.
-        String webappDir = getWebappDir();
+        // Determine how to set up the webapp
+        String jarPath = getJarPath();
+        String webappDir;
 
+        if (jarPath != null) {
+            // Running from fat JAR — extract webapp resources from META-INF/resources
+            webappDir = extractWebapp(jarPath, baseDir);
+        } else {
+            // Running from IDE/dev mode
+            webappDir = new File("src/main/webapp").getAbsolutePath();
+        }
+
+        // Add webapp with context path "/"
         Context ctx = tomcat.addWebapp("", webappDir);
         ctx.setParentClassLoader(Main.class.getClassLoader());
 
-        // If running from a JAR, add the JAR itself as a resource so JSPs in
-        // META-INF/resources are found
-        String jarPath = getJarPath();
         if (jarPath != null) {
+            // Add the fat JAR to Tomcat's resource lookup so classes and
+            // WEB-INF resources inside the JAR are found
             WebResourceRoot resources = new StandardRoot(ctx);
-            // The JAR contains META-INF/resources/* which maps to the webapp root
-            resources.addJarResources(new org.apache.catalina.webresources.JarResourceSet(
-                    resources, "/", jarPath, "/META-INF/resources"));
+
+            // Map classes from the JAR root (compiled .class files)
+            resources.addJarResources(new JarResourceSet(
+                    resources, "/WEB-INF/classes", jarPath, "/"));
+
             ctx.setResources(resources);
         }
 
@@ -51,21 +61,41 @@ public class Main {
         tomcat.getServer().await();
     }
 
-    private static String getWebappDir() {
-        // First, try to find the webapp directory in the source tree (for dev mode)
-        File devWebapp = new File("src/main/webapp");
-        if (devWebapp.exists()) {
-            return devWebapp.getAbsolutePath();
+    /**
+     * Extracts JSP files, CSS, JS, and WEB-INF from META-INF/resources
+     * inside the fat JAR to a temporary directory on disk.
+     * Embedded Tomcat needs real files on disk to compile JSPs.
+     */
+    private static String extractWebapp(String jarPath, Path baseDir) throws IOException {
+        Path webappDir = baseDir.resolve("webapp");
+        Files.createDirectories(webappDir);
+
+        try (JarFile jar = new JarFile(jarPath)) {
+            var entries = jar.entries();
+            while (entries.hasMoreElements()) {
+                JarEntry entry = entries.nextElement();
+                String name = entry.getName();
+
+                // Extract files from META-INF/resources/ to the webapp dir
+                if (name.startsWith("META-INF/resources/")) {
+                    String relativePath = name.substring("META-INF/resources/".length());
+                    if (relativePath.isEmpty()) continue;
+
+                    Path targetPath = webappDir.resolve(relativePath);
+                    if (entry.isDirectory()) {
+                        Files.createDirectories(targetPath);
+                    } else {
+                        Files.createDirectories(targetPath.getParent());
+                        try (InputStream in = jar.getInputStream(entry)) {
+                            Files.copy(in, targetPath, StandardCopyOption.REPLACE_EXISTING);
+                        }
+                    }
+                }
+            }
         }
 
-        // For production (fat JAR), create a minimal temp directory.
-        // Actual resources are served from META-INF/resources inside the JAR.
-        try {
-            Path tempWebapp = Files.createTempDirectory("webapp-foodhub-");
-            return tempWebapp.toAbsolutePath().toString();
-        } catch (Exception e) {
-            throw new RuntimeException("Cannot create webapp directory", e);
-        }
+        System.out.println("Extracted webapp resources to: " + webappDir);
+        return webappDir.toAbsolutePath().toString();
     }
 
     private static String getJarPath() {
