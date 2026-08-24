@@ -1,6 +1,15 @@
 # 🧡 FoodHub — Online Food Ordering Platform
 
-A complete, interview-ready Java Web Application for online food ordering. Built from scratch using **Jakarta Servlet/JSP**, **JDBC**, **MySQL**, and deployed on **Apache Tomcat 10.1**.
+[![Live Demo](https://img.shields.io/badge/🔴_Live_Demo-FoodHub-FF6B35?style=for-the-badge)](https://food-hub-foys.onrender.com/)
+[![Java](https://img.shields.io/badge/Java-17-ED8B00?style=flat&logo=openjdk&logoColor=white)](https://openjdk.org/)
+[![MySQL](https://img.shields.io/badge/MySQL-8.0+-4479A1?style=flat&logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![Render](https://img.shields.io/badge/Deployed_on-Render-46E3B7?style=flat&logo=render&logoColor=white)](https://render.com/)
+
+A complete, interview-ready Java Web Application for online food ordering. Built from scratch using **Jakarta Servlet/JSP**, **JDBC**, **MySQL**, and deployed on **Render** with embedded **Apache Tomcat 10.1**.
+
+> 🌐 **Live Demo**: [https://food-hub-foys.onrender.com/](https://food-hub-foys.onrender.com/)
+>
+> ⚠️ *Free tier — first request may take ~30-60 seconds if the service has been inactive.*
 
 ---
 
@@ -52,7 +61,7 @@ This project demonstrates fundamental Java Web development concepts without rely
 | Layer | Technology | Version |
 |-------|-----------|---------|
 | Language | Java | 17 |
-| Server | Apache Tomcat | 10.1.x |
+| Server | Apache Tomcat (Embedded) | 10.1.28 |
 | Servlet API | Jakarta Servlet | 6.0.0 |
 | JSP API | Jakarta JSP | 3.1.0 |
 | JSTL | Jakarta JSTL | 3.0.0 |
@@ -60,7 +69,10 @@ This project demonstrates fundamental Java Web development concepts without rely
 | JDBC Driver | MySQL Connector/J | 9.1.0 |
 | Password Hashing | jBCrypt | 0.4 |
 | Build | Maven | 3.8+ |
-| Packaging | WAR | - |
+| Packaging | Fat JAR (maven-shade-plugin) | - |
+| Containerization | Docker (multi-stage) | - |
+| Deployment | Render (Free Tier) | - |
+| Database Hosting | Aiven MySQL (Free Tier) | - |
 | Frontend | HTML5, CSS3, Vanilla JS | - |
 
 ---
@@ -99,14 +111,17 @@ MySQL (InnoDB)                    ← Persistent storage
 ## Project Structure
 
 ```
-d:/Food-Hub/
+Food-Hub/
 ├── pom.xml                          # Maven build configuration
+├── Dockerfile                       # Multi-stage Docker build for Render
+├── render.yaml                      # Render deployment blueprint
 ├── README.md                        # This file
 ├── .gitignore                       # Git ignore rules
 ├── database/
 │   └── foodhub.sql                  # Complete database schema + sample data
 ├── src/main/
 │   ├── java/com/foodhub/
+│   │   ├── Main.java                # Embedded Tomcat launcher
 │   │   ├── controller/
 │   │   │   ├── admin/               # Admin servlets (5 files)
 │   │   │   ├── auth/                # Auth servlets (5 files)
@@ -221,29 +236,67 @@ Compile the project:
 mvn clean compile
 ```
 
-Package the WAR:
+Package the fat JAR:
 ```bash
-mvn clean package
+mvn clean package -DskipTests
 ```
 
-The WAR file will be generated at:
+The JAR file will be generated at:
 ```
-target/foodhub.war
+target/foodhub.jar
+```
+
+Run locally (with embedded Tomcat):
+```bash
+java -jar target/foodhub.jar
 ```
 
 ---
 
-## Tomcat Deployment
+## Local Development
 
-1. Copy `target/foodhub.war` to Tomcat's `webapps/` directory
-2. Start Tomcat
-3. Access the application at:
+1. Copy `src/main/resources/db.properties.example` → `src/main/resources/db.properties`
+2. Edit with your local MySQL credentials
+3. Run `mvn clean package -DskipTests`
+4. Run `java -jar target/foodhub.jar`
+5. Open http://localhost:8080/
 
-| Page | URL |
-|------|-----|
-| Home | http://localhost:8080/foodhub/ |
-| Customer Login | http://localhost:8080/foodhub/login |
-| Admin Login | http://localhost:8080/foodhub/admin-login |
+---
+
+## ☁️ Render Deployment (Cloud)
+
+The app is deployed on **Render** (free tier) with **Aiven MySQL** (free tier).
+
+### Prerequisites
+- GitHub repository with the project code
+- [Render](https://render.com) account (free)
+- [Aiven](https://aiven.io) account (free) for MySQL hosting
+
+### Step 1: Set Up Aiven MySQL
+
+1. Create a **free MySQL service** on [console.aiven.io](https://console.aiven.io)
+2. Note the **Host**, **Port**, **User**, and **Password** from the service overview
+3. The default database `defaultdb` is used — tables are auto-created on first startup
+
+### Step 2: Deploy on Render
+
+1. Go to [dashboard.render.com](https://dashboard.render.com)
+2. Click **New +** → **Web Service** → Connect your GitHub repo
+3. Render auto-detects the `Dockerfile` → select **Docker** runtime
+4. Set plan to **Free**
+5. Add **Environment Variables**:
+
+   | Variable | Value |
+   |----------|-------|
+   | `MYSQLHOST` | Your Aiven MySQL host |
+   | `MYSQLPORT` | Your Aiven MySQL port |
+   | `MYSQLUSER` | Your Aiven MySQL username |
+   | `MYSQLPASSWORD` | Your Aiven MySQL password |
+   | `MYSQLDATABASE` | `defaultdb` |
+
+6. Click **Deploy Web Service**
+
+> 💡 The app auto-initializes the database schema on first startup using the bundled `foodhub.sql` script.
 
 ---
 
@@ -313,6 +366,14 @@ target/foodhub.war
 ---
 
 ## Author
+
+**Dhanush R**
+
+- 📧 Email: [dhanushrmdy@gmail.com](mailto:dhanushrmdy@gmail.com)
+- 💼 LinkedIn: [linkedin.com/in/dhanushr-dev](https://linkedin.com/in/dhanushr-dev)
+- 🐙 GitHub: [github.com/dhanushr-dev](https://github.com/dhanushr-dev)
+
+---
 
 Built as a demonstration of fundamental Java Web development using:
 HTML • CSS • JavaScript • Core Java • OOP • Collections • Exception Handling • JDBC • SQL • MySQL • Servlets • JSP • JSTL • EL • HTTP Sessions • Filters • Authentication • Authorization • MVC • DAO Pattern • Service Layer • CRUD • Transactions • Password Hashing • Server-side Validation
