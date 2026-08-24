@@ -32,23 +32,33 @@ public class Main {
         String webappDir;
 
         if (jarPath != null) {
-            // Running from fat JAR — extract webapp resources from META-INF/resources
+            // Running from fat JAR — extract ALL webapp resources from META-INF/resources
             webappDir = extractWebapp(jarPath, baseDir);
+            System.out.println("Running from JAR: " + jarPath);
         } else {
             // Running from IDE/dev mode
             webappDir = new File("src/main/webapp").getAbsolutePath();
+            System.out.println("Running in dev mode from: " + webappDir);
         }
+
+        // Verify critical files exist
+        File cssFile = new File(webappDir, "css/style.css");
+        File indexFile = new File(webappDir, "index.jsp");
+        System.out.println("Webapp dir: " + webappDir);
+        System.out.println("css/style.css exists: " + cssFile.exists() + " (" + (cssFile.exists() ? cssFile.length() + " bytes" : "MISSING") + ")");
+        System.out.println("index.jsp exists: " + indexFile.exists());
 
         // Add webapp with context path "/"
         Context ctx = tomcat.addWebapp("", webappDir);
         ctx.setParentClassLoader(Main.class.getClassLoader());
 
+        // Allow Tomcat to serve static resources from the webapp directory
+        // and also scan classes from the JAR for @WebServlet annotations
         if (jarPath != null) {
-            // Add the fat JAR to Tomcat's resource lookup so classes and
-            // WEB-INF resources inside the JAR are found
             WebResourceRoot resources = new StandardRoot(ctx);
 
-            // Map classes from the JAR root (compiled .class files)
+            // Map classes from the JAR root so @WebServlet, @WebFilter,
+            // @WebListener annotations are discovered
             resources.addJarResources(new JarResourceSet(
                     resources, "/WEB-INF/classes", jarPath, "/"));
 
@@ -62,14 +72,16 @@ public class Main {
     }
 
     /**
-     * Extracts JSP files, CSS, JS, and WEB-INF from META-INF/resources
-     * inside the fat JAR to a temporary directory on disk.
-     * Embedded Tomcat needs real files on disk to compile JSPs.
+     * Extracts ALL files from META-INF/resources inside the fat JAR to a
+     * temporary directory on disk. This includes JSPs, CSS, JS, images,
+     * and WEB-INF contents. Embedded Tomcat needs real files on disk to
+     * compile JSPs and serve static resources.
      */
     private static String extractWebapp(String jarPath, Path baseDir) throws IOException {
         Path webappDir = baseDir.resolve("webapp");
         Files.createDirectories(webappDir);
 
+        int fileCount = 0;
         try (JarFile jar = new JarFile(jarPath)) {
             var entries = jar.entries();
             while (entries.hasMoreElements()) {
@@ -81,7 +93,7 @@ public class Main {
                     String relativePath = name.substring("META-INF/resources/".length());
                     if (relativePath.isEmpty()) continue;
 
-                    Path targetPath = webappDir.resolve(relativePath);
+                    Path targetPath = webappDir.resolve(relativePath.replace('/', File.separatorChar));
                     if (entry.isDirectory()) {
                         Files.createDirectories(targetPath);
                     } else {
@@ -89,12 +101,19 @@ public class Main {
                         try (InputStream in = jar.getInputStream(entry)) {
                             Files.copy(in, targetPath, StandardCopyOption.REPLACE_EXISTING);
                         }
+                        fileCount++;
                     }
                 }
             }
         }
 
-        System.out.println("Extracted webapp resources to: " + webappDir);
+        System.out.println("Extracted " + fileCount + " webapp files to: " + webappDir);
+
+        // List extracted top-level contents for debugging
+        try (var stream = Files.list(webappDir)) {
+            stream.forEach(p -> System.out.println("  -> " + webappDir.relativize(p)));
+        }
+
         return webappDir.toAbsolutePath().toString();
     }
 
