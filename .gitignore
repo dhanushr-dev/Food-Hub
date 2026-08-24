@@ -3,3 +3,4 @@ target/
 .vscode/
 *.iml
 src/main/resources/db.properties
+dependency-reduced-pom.xml
