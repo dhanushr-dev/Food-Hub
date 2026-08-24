@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: foodhub-web
+    env: docker
+    plan: free
+    envVars:
+      - key: MYSQLHOST
+        value: sakura.proxy.rlwy.net
+      - key: MYSQLPORT
+        value: "28739"
+      - key: MYSQLUSER
+        value: root
+      - key: MYSQLPASSWORD
+        sync: false
+      - key: MYSQLDATABASE
+        value: foodhub_db
