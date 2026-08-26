@@ -1,22 +1,18 @@
-# Stage 1: Build
-FROM maven:3.9-eclipse-temurin-17 AS build
+# Step 1: Build the Maven shaded JAR
+FROM maven:3.9.6-eclipse-temurin-17 AS builder
 WORKDIR /app
-COPY pom.xml .
-# Download dependencies first (cached layer)
-RUN mvn dependency:resolve -q
-COPY src ./src
-RUN mvn clean package -DskipTests -q
+COPY . .
+RUN mvn clean package -DskipTests
 
-# Stage 2: Run
-FROM eclipse-temurin:17-jre-alpine
+# Step 2: Run the application using lightweight JRE
+FROM eclipse-temurin:17-jre
 WORKDIR /app
 
-# Copy the fat JAR
-COPY --from=build /app/target/foodhub.jar ./foodhub.jar
+# Copy the shaded JAR
+COPY --from=builder /app/target/foodhub.jar app.jar
 
-# Render sets PORT env var automatically
-ENV PORT=8080
-EXPOSE ${PORT}
+# Expose HTTP port
+EXPOSE 8080
 
-# Run the embedded Tomcat
-CMD ["java", "-jar", "foodhub.jar"]
+# Start the embedded Tomcat server (reads PORT env var automatically)
+CMD ["java", "-jar", "app.jar"]
