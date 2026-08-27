@@ -47,7 +47,7 @@ public class DBConnection {
                     password = mysqlPassword;
                 }
             } else if (mysqlHost != null && mysqlUser != null) {
-                url = "jdbc:mysql://" + mysqlHost + ":" + mysqlPort + "/" + mysqlDb + "?useSSL=true&sslMode=REQUIRED&serverTimezone=UTC&allowPublicKeyRetrieval=true";
+                url = "jdbc:mysql://" + mysqlHost + ":" + mysqlPort + "/" + mysqlDb + "?useSSL=true&sslMode=REQUIRED&enabledTLSProtocols=TLSv1.2,TLSv1.3&serverTimezone=UTC&allowPublicKeyRetrieval=true";
                 username = mysqlUser;
                 password = mysqlPassword;
             } else {
